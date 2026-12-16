@@ -44,12 +44,14 @@
 
 				<ul id="order-items"></ul>
 
-				<a class="button" href="index.html#produtos">
-					Continuar a escolher produtos
-				</a>
-				<button id="clear-order" class="order-remove" type="button" hidden>
-					Limpar pedido
-				</button>
+				<div class="order-navigation">
+					<a class="button" href="index.html#produtos">
+						Continuar a escolher produtos
+					</a>
+					<button id="clear-order" class="order-remove" type="button" hidden>
+						Limpar pedido
+					</button>
+				</div>
 
 				<template id="order-item-template">
 					<li class="order-item">
@@ -189,6 +191,18 @@
 							Continuar no Email
 						</button>
 					</div>
+
+					<details id="order-preview">
+						<summary>Ver texto do pedido</summary>
+						<div class="form-field">
+							<label for="copy-order-message">Mensagem do pedido</label>
+							<textarea id="copy-order-message" rows="6" readonly></textarea>
+						</div>
+						<button class="button" type="submit" name="channel" value="copy" disabled>
+							Copiar pedido
+						</button>
+						<div id="copy-order-feedback" role="status"></div>
+					</details>
 				</form>
 			</section>
 		</main>

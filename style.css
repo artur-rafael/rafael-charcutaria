@@ -430,6 +430,7 @@ label.format-option {
 	margin: 16px 0;
 }
 
+.order-navigation,
 .checkout-actions {
 	display: flex;
 	flex-wrap: wrap;
@@ -441,6 +442,16 @@ label.format-option {
 	align-items: center;
 	justify-content: center;
 	gap: 12px;
+}
+
+#order-preview summary {
+	padding-block: 12px;
+	color: #722f37;
+	cursor: pointer;
+}
+
+#copy-order-feedback:not(:empty) {
+	margin-top: 12px;
 }
 
 .button-icon {

@@ -17,6 +17,9 @@ const clearOrderButton = document.querySelector("#clear-order");
 const orderTemplate = document.querySelector("#order-item-template");
 const orderHeading = document.querySelector("#order-heading");
 const orderForm = document.querySelector("#order-form");
+const orderPreview = document.querySelector("#order-preview");
+const copyMessage = document.querySelector("#copy-order-message");
+const copyFeedback = document.querySelector("#copy-order-feedback");
 
 function loadCart() {
 	try {
@@ -166,6 +169,7 @@ function renderOrder() {
 
 			item.quantity = quantity;
 			decrease.disabled = quantity === 1;
+			updateOrderPreview();
 
 			const saved = saveCart();
 
@@ -228,6 +232,8 @@ function renderOrder() {
 	if (clearOrderButton) {
 		clearOrderButton.hidden = cart.length === 0;
 	}
+
+	updateOrderPreview();
 }
 
 
@@ -551,18 +557,31 @@ function buildOrderMessage(details) {
 	return lines.join("\n");
 }
 
+function updateOrderPreview() {
+	if (!orderPreview || !orderPreview.open) {
+		return;
+	}
+
+	copyMessage.value = buildOrderMessage(readCustomerDetails());
+	copyFeedback.textContent = "";
+}
+
 function setupCheckout() {
 	if (!orderForm) {
 		return;
 	}
 
+	orderPreview.addEventListener("toggle", updateOrderPreview);
+	orderForm.addEventListener("input", updateOrderPreview);
+
 	const buttons = orderForm.querySelectorAll('button[name="channel"]');
 	buttons.forEach((button) => {
-		button.disabled = !BUSINESS_CONTACT[button.value];
+		button.disabled = button.value !== "copy" && !BUSINESS_CONTACT[button.value];
 	});
 
-	orderForm.addEventListener("submit", (event) => {
+	orderForm.addEventListener("submit", async (event) => {
 		event.preventDefault();
+		copyFeedback.textContent = "";
 
 		if (!orderForm.reportValidity()) {
 			return;
@@ -594,13 +613,26 @@ function setupCheckout() {
 			channel = "whatsapp";
 		}
 
+		const message = buildOrderMessage(details);
+
+		if (channel === "copy") {
+			try {
+				await navigator.clipboard.writeText(message);
+				copyFeedback.textContent = "Pedido copiado. Cole-o na aplicação que preferir.";
+			} catch {
+				copyFeedback.textContent = "Não foi possível copiar automaticamente. Copie o texto manualmente.";
+				copyMessage.value = message;
+				copyMessage.focus();
+				copyMessage.select();
+			}
+			return;
+		}
+
 		const destination = BUSINESS_CONTACT[channel];
 		if (!destination) {
 			feedback.textContent = "Este meio de contacto ainda não está configurado.";
 			return;
 		}
-
-		const message = buildOrderMessage(details);
 
 		if (channel === "whatsapp") {
 			const text = encodeURIComponent(message);
