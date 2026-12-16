@@ -373,7 +373,17 @@ function renderProducts() {
 
 function setupFilters() {
 	const search = document.querySelector("#product-search");
-	const buttons = document.querySelectorAll("#category-filters button");
+	const filters = document.querySelector("#category-filters");
+	const categories = new Set(products.map((product) => product.category));
+
+	categories.forEach((category) => {
+		const button = document.createElement("button");
+		button.type = "button";
+		button.dataset.category = category;
+		filters.append(button);
+	});
+
+	const buttons = filters.querySelectorAll("button");
 	const results = document.querySelector("#catalogue-results");
 	const cards = grid.querySelectorAll(".product-card");
 
